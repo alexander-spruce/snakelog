@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, getToken } from '../api'
 import { ARTICLE_STATUS, TOPIC } from '../labels'
+import ReportButton from '../components/ReportButton'
 
 export default function ArticleView() {
   const { id } = useParams()
@@ -51,6 +52,7 @@ export default function ArticleView() {
         </span>
       </div>
       <div className="card article-body">{a.body}</div>
+            {!a.is_author && a.status === 'published' && <ReportButton type="article" id={a.id} />}
 
       {a.is_author && (
         <div className="row">

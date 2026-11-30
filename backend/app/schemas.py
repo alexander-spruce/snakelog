@@ -278,3 +278,116 @@ class ArticleLink(BaseModel):
 
 class ConsultationFull(ConsultationOut):
     articles: list[ArticleLink] = Field(default_factory=list)
+
+class CategoryOut(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    sort_order: int
+    thread_count: int = 0
+
+
+class CategoryWrite(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    description: str | None = Field(default=None, max_length=500)
+    sort_order: int = Field(default=0, ge=0, le=1000)
+
+
+def _clean(value: str) -> str:
+    value = value.strip()
+    if len(value) < 3:
+        raise ValueError("Tekst jest za krótki")
+    return value
+
+
+class ThreadCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    body: str = Field(min_length=3, max_length=5000)
+
+    @field_validator("title", "body")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return _clean(value)
+
+
+class PostCreate(BaseModel):
+    body: str = Field(min_length=3, max_length=5000)
+
+    @field_validator("body")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return _clean(value)
+
+
+class LockUpdate(BaseModel):
+    locked: bool
+
+
+class ThreadListItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    author_label: str
+    author_is_staff: bool
+    created_at: datetime
+    last_activity: datetime
+    post_count: int
+    is_locked: bool
+
+
+class ThreadListOut(BaseModel):
+    category: CategoryOut
+    threads: list[ThreadListItem]
+
+
+class PostOut(BaseModel):
+    id: uuid.UUID
+    author_label: str
+    author_is_staff: bool
+    body: str
+    created_at: datetime
+    reactions: int
+    reacted_by_me: bool
+    can_delete: bool
+
+
+class ThreadOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    category_id: int
+    category_name: str
+    author_label: str
+    is_locked: bool
+    created_at: datetime
+    can_post: bool
+    can_moderate: bool
+    posts: list[PostOut]
+
+
+class ReactionOut(BaseModel):
+    reactions: int
+    reacted: bool
+
+
+class ReportCreate(BaseModel):
+    target_type: Literal["article", "thread", "post"]
+    target_id: uuid.UUID
+    reason: str = Field(min_length=3, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, value: str) -> str:
+        return _clean(value)
+
+
+class ReportOut(BaseModel):
+    id: uuid.UUID
+    target_type: str
+    target_id: uuid.UUID
+    reason: str
+    status: str
+    created_at: datetime
+    reporter_email: str
+    target_exists: bool
+    target_title: str | None = None
+    target_excerpt: str | None = None
+    target_link: str | None = None

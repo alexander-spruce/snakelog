@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
-import { TOPIC } from '../labels'
+import { REPORT_TARGET, TOPIC } from '../labels'
 
 export default function Moderation() {
   const [items, setItems] = useState([])
+  const [reports, setReports] = useState([])
   const [error, setError] = useState('')
 
-  const load = () => api('/moderation/articles').then(setItems).catch((e) => setError(e.message))
+  const load = () => {
+    api('/moderation/articles').then(setItems).catch((e) => setError(e.message))
+    api('/moderation/reports').then(setReports).catch((e) => setError(e.message))
+  }
   useEffect(() => { load() }, [])
 
-  async function decide(id, action) {
+  async function act(path) {
     setError('')
     try {
-      await api(`/moderation/articles/${id}/${action}`, { method: 'POST' })
+      await api(path, { method: 'POST' })
       load()
     } catch (err) {
       setError(err.message)
@@ -21,9 +26,40 @@ export default function Moderation() {
 
   return (
     <>
-      <h1>Moderacja: artykuły do zatwierdzenia</h1>
+      <h1>Moderacja</h1>
       {error && <p className="error">{error}</p>}
-      {items.length === 0 && !error && <p className="muted">Kolejka jest pusta.</p>}
+
+      <h2>Zgłoszenia nadużyć</h2>
+      {reports.length === 0 && <p className="muted">Brak otwartych zgłoszeń.</p>}
+      {reports.map((r) => (
+        <div key={r.id} className="card">
+          <div className="row between">
+            <strong>{REPORT_TARGET[r.target_type]}{r.target_title && `: ${r.target_title}`}</strong>
+            <span className="muted">zgłosił: {r.reporter_email}</span>
+          </div>
+          <p style={{ margin: 0 }}><strong>Powód:</strong> {r.reason}</p>
+          {r.target_exists ? (
+            <>
+              {r.target_excerpt && <div className="article-body muted">{r.target_excerpt}</div>}
+              <Link to={r.target_link}>Otwórz treść</Link>
+            </>
+          ) : (
+            <p className="muted">Treść została już usunięta.</p>
+          )}
+          <div className="row">
+            {r.target_exists && (
+              <button className="secondary danger"
+                      onClick={() => act(`/moderation/reports/${r.id}/remove`)}>
+                {r.target_type === 'article' ? 'Odrzuć artykuł' : 'Usuń treść'}
+              </button>
+            )}
+            <button onClick={() => act(`/moderation/reports/${r.id}/dismiss`)}>Odrzuć zgłoszenie</button>
+          </div>
+        </div>
+      ))}
+
+      <h2>Artykuły do zatwierdzenia</h2>
+      {items.length === 0 && <p className="muted">Kolejka jest pusta.</p>}
       {items.map((a) => (
         <div key={a.id} className="card">
           <div className="row between">
@@ -33,8 +69,9 @@ export default function Moderation() {
           {a.topic && <span className="badge">{TOPIC[a.topic] ?? a.topic}</span>}
           <div className="article-body">{a.body}</div>
           <div className="row">
-            <button onClick={() => decide(a.id, 'approve')}>Zatwierdź</button>
-            <button className="secondary danger" onClick={() => decide(a.id, 'reject')}>Odrzuć</button>
+            <button onClick={() => act(`/moderation/articles/${a.id}/approve`)}>Zatwierdź</button>
+            <button className="secondary danger"
+                    onClick={() => act(`/moderation/articles/${a.id}/reject`)}>Odrzuć</button>
           </div>
         </div>
       ))}

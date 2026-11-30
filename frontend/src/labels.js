@@ -53,3 +53,5 @@ export const ARTICLE_STATUS = {
   published: 'opublikowany',
   rejected: 'odrzucony',
 }
+
+export const REPORT_TARGET = { article: 'Artykuł', thread: 'Wątek', post: 'Post' }

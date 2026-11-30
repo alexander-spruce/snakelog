@@ -1,14 +1,15 @@
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import require_moderator
 from app.knowledge_service import build_out, moderate
-from app.models import Article, User
-from app.schemas import ArticleOut, ModerationItem
+from app.models import Article, Report, User
+from app.moderation_service import remove_target, target_info
+from app.schemas import ArticleOut, ModerationItem, ReportOut
 
 router = APIRouter(prefix="/api/moderation", tags=["moderation"])
 
@@ -35,3 +36,49 @@ def approve(article_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depe
 @router.post("/articles/{article_id}/reject", response_model=ArticleOut)
 def reject(article_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(require_moderator)):
     return build_out(db, moderate(db, article_id, "rejected"), None)
+
+def _open_report(db: Session, report_id: uuid.UUID) -> Report:
+    report = db.get(Report, report_id)
+    if report is None or report.status != "open":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono otwartego zgłoszenia")
+    return report
+
+
+@router.get("/reports", response_model=list[ReportOut])
+def open_reports(db: Session = Depends(get_db), _: User = Depends(require_moderator)):
+    rows = db.execute(
+        select(Report, User.email)
+        .join(User, Report.reporter_id == User.id)
+        .where(Report.status == "open")
+        .order_by(Report.created_at)
+    ).all()
+    result = []
+    for report, email in rows:
+        info = target_info(db, report)
+        result.append(
+            ReportOut(
+                id=report.id, target_type=report.target_type, target_id=report.target_id,
+                reason=report.reason, status=report.status, created_at=report.created_at,
+                reporter_email=email, target_exists=info is not None,
+                target_title=info["title"] if info else None,
+                target_excerpt=info["excerpt"] if info else None,
+                target_link=info["link"] if info else None,
+            )
+        )
+    return result
+
+
+@router.post("/reports/{report_id}/remove", status_code=status.HTTP_204_NO_CONTENT)
+def remove_reported(
+    report_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(require_moderator)
+):
+    remove_target(db, _open_report(db, report_id))
+
+
+@router.post("/reports/{report_id}/dismiss", status_code=status.HTTP_204_NO_CONTENT)
+def dismiss_report(
+    report_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(require_moderator)
+):
+    report = _open_report(db, report_id)
+    report.status = "dismissed"
+    db.commit()

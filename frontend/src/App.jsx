@@ -14,6 +14,10 @@ import ResetPassword from './pages/ResetPassword'
 import SnakeDetail from './pages/SnakeDetail'
 import Snakes from './pages/Snakes'
 import Vet from './pages/Vet'
+import AdminCategories from './pages/AdminCategories'
+import Forum from './pages/Forum'
+import ForumCategory from './pages/ForumCategory'
+import ForumThread from './pages/ForumThread'
 
 function Layout({ children, isPublic = false }) {
   const navigate = useNavigate()
@@ -43,6 +47,7 @@ function Layout({ children, isPublic = false }) {
         <Link to={loggedIn ? '/' : '/knowledge'} className="brand">🐍 SnakeLog</Link>
         <nav className="row">
           <Link to="/knowledge" className="navlink">Wiedza</Link>
+                    <Link to="/forum" className="navlink">Forum</Link>
           {loggedIn ? (
             <>
               <Link to="/alerts" className="navlink">
@@ -50,6 +55,9 @@ function Layout({ children, isPublic = false }) {
               </Link>
               {(role === 'moderator' || role === 'admin') && (
                 <Link to="/moderation" className="navlink">Moderacja</Link>
+              )}
+              {role === 'admin' && (
+                <Link to="/admin/categories" className="navlink">Kategorie forum</Link>
               )}
               <Link to="/profile" className="navlink">Profil</Link>
               <button onClick={logout}>Wyloguj</button>
@@ -83,6 +91,10 @@ export default function App() {
         <Route path="/knowledge/:id/edit" element={<Layout><ArticleEdit /></Layout>} />
         <Route path="/moderation" element={<Layout><Moderation /></Layout>} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/forum" element={<Layout isPublic><Forum /></Layout>} />
+        <Route path="/forum/categories/:id" element={<Layout isPublic><ForumCategory /></Layout>} />
+        <Route path="/forum/threads/:id" element={<Layout isPublic><ForumThread /></Layout>} />
+        <Route path="/admin/categories" element={<Layout><AdminCategories /></Layout>} />
       </Routes>
     </BrowserRouter>
   )
