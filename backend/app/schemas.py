@@ -2,8 +2,8 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
-
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from app.vet_symptoms import SYMPTOM_BY_ID
 
 class UserCreate(BaseModel):
     email: EmailStr
