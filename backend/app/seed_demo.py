@@ -1,10 +1,9 @@
 from datetime import date, timedelta
 
 from sqlalchemy import delete, select
-
 from app.models import (
-    Article, ArticleVersion, CareEvent, ForumPost, ForumThread, Reminder, Report, Snake,
-    Species, User,
+    Article, ArticleVersion, CareEvent, ForumPost, ForumThread, ProductReview,
+    Reminder, Report, Snake, Species, User,
 )
 from app.database import SessionLocal
 from app.security import hash_password
@@ -29,6 +28,7 @@ def run():
     with SessionLocal() as db:
         old = db.scalar(select(User).where(User.email == DEMO_EMAIL))
         if old:
+            db.execute(delete(ProductReview).where(ProductReview.user_id == old.id))
             db.execute(delete(Report).where(Report.reporter_id == old.id))
             db.execute(delete(ForumPost).where(ForumPost.author_id == old.id))
             db.execute(delete(ForumThread).where(ForumThread.author_id == old.id))  # posty kaskadowo

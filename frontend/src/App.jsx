@@ -18,6 +18,8 @@ import AdminCategories from './pages/AdminCategories'
 import Forum from './pages/Forum'
 import ForumCategory from './pages/ForumCategory'
 import ForumThread from './pages/ForumThread'
+import ProductView from './pages/ProductView'
+import Products from './pages/Products'
 
 function Layout({ children, isPublic = false }) {
   const navigate = useNavigate()
@@ -47,7 +49,8 @@ function Layout({ children, isPublic = false }) {
         <Link to={loggedIn ? '/' : '/knowledge'} className="brand">🐍 SnakeLog</Link>
         <nav className="row">
           <Link to="/knowledge" className="navlink">Wiedza</Link>
-                    <Link to="/forum" className="navlink">Forum</Link>
+          <Link to="/forum" className="navlink">Forum</Link>
+          <Link to="/products" className="navlink">Produkty</Link>
           {loggedIn ? (
             <>
               <Link to="/alerts" className="navlink">
@@ -95,6 +98,8 @@ export default function App() {
         <Route path="/forum/categories/:id" element={<Layout isPublic><ForumCategory /></Layout>} />
         <Route path="/forum/threads/:id" element={<Layout isPublic><ForumThread /></Layout>} />
         <Route path="/admin/categories" element={<Layout><AdminCategories /></Layout>} />
+        <Route path="/products" element={<Layout isPublic><Products /></Layout>} />
+        <Route path="/products/:id" element={<Layout isPublic><ProductView /></Layout>} />
       </Routes>
     </BrowserRouter>
   )

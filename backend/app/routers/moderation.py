@@ -7,9 +7,10 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import require_moderator
 from app.knowledge_service import build_out, moderate
-from app.models import Article, Report, User
+from app.models import Article, Product, Report, User
 from app.moderation_service import remove_target, target_info
-from app.schemas import ArticleOut, ModerationItem, ReportOut
+from app.product_service import moderate_product, product_out
+from app.schemas import ArticleOut, ModerationItem, ProductModerationItem, ReportOut
 
 router = APIRouter(prefix="/api/moderation", tags=["moderation"])
 
@@ -82,3 +83,30 @@ def dismiss_report(
     report = _open_report(db, report_id)
     report.status = "dismissed"
     db.commit()
+
+@router.get("/products", response_model=list[ProductModerationItem])
+def pending_products(db: Session = Depends(get_db), _: User = Depends(require_moderator)):
+    rows = db.execute(
+        select(Product, User.email)
+        .outerjoin(User, Product.submitter_id == User.id)
+        .where(Product.status == "pending")
+        .order_by(Product.created_at)
+    ).all()
+    return [
+        ProductModerationItem(**product_out(p, None, {}).model_dump(), submitter_email=email)
+        for p, email in rows
+    ]
+
+
+@router.post("/products/{product_id}/approve", status_code=status.HTTP_204_NO_CONTENT)
+def approve_product(
+    product_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(require_moderator)
+):
+    moderate_product(db, product_id, "approved")
+
+
+@router.post("/products/{product_id}/reject", status_code=status.HTTP_204_NO_CONTENT)
+def reject_product(
+    product_id: uuid.UUID, db: Session = Depends(get_db), _: User = Depends(require_moderator)
+):
+    moderate_product(db, product_id, "rejected")

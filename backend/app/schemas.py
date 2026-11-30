@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.vet_symptoms import SYMPTOM_BY_ID, TOPICS
+from app.product_catalog import PRODUCT_CATEGORIES
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -369,7 +370,7 @@ class ReactionOut(BaseModel):
 
 
 class ReportCreate(BaseModel):
-    target_type: Literal["article", "thread", "post"]
+    target_type: Literal["article", "thread", "post", "review", "product"]
     target_id: uuid.UUID
     reason: str = Field(min_length=3, max_length=500)
 
@@ -391,3 +392,78 @@ class ReportOut(BaseModel):
     target_title: str | None = None
     target_excerpt: str | None = None
     target_link: str | None = None
+
+class ProductCategoryOut(BaseModel):
+    id: str
+    label: str
+
+
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=3, max_length=160)
+    category: str
+    url: str | None = Field(default=None, max_length=500)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        return _clean(value)
+
+    @field_validator("category")
+    @classmethod
+    def known_category(cls, value: str) -> str:
+        if value not in PRODUCT_CATEGORIES:
+            raise ValueError("Nieznana kategoria")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            return None
+        if not value.lower().startswith(("http://", "https://")):
+            raise ValueError("Adres musi zaczynać się od http:// lub https://")
+        return value
+
+
+class ReviewWrite(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=3, max_length=2000)
+
+    @field_validator("comment")
+    @classmethod
+    def clean_comment(cls, value: str) -> str:
+        return _clean(value)
+
+
+class ProductOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    category: str
+    url: str | None
+    status: str
+    avg_rating: float | None
+    review_count: int
+    is_mine: bool
+    created_at: datetime
+
+
+class ReviewOut(BaseModel):
+    id: uuid.UUID
+    author_label: str
+    rating: int
+    comment: str
+    created_at: datetime
+    is_mine: bool
+    can_delete: bool
+
+
+class ProductDetail(ProductOut):
+    reviews: list[ReviewOut]
+    can_review: bool
+
+
+class ProductModerationItem(ProductOut):
+    submitter_email: str | None = None

@@ -57,3 +57,5 @@ textarea { padding: 8px; border: 1px solid #c3cfc6; border-radius: 6px; font: in
 .post .article-body { margin: 4px 0; }
 button.reacted { background: #dff0e5; font-weight: 700; }
 button:disabled { opacity: .6; cursor: default; }
+.stars { color: #e0a800; letter-spacing: 2px; }
+.badge.approved { background: #dff0e5; }

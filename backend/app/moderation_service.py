@@ -5,7 +5,9 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.knowledge_service import latest_version
-from app.models import Article, ForumPost, ForumThread, Report, User
+from app.models import (
+    Article, ForumPost, ForumThread, Product, ProductReview, Report, User,
+)
 from app.schemas import ReportCreate
 
 
@@ -26,8 +28,16 @@ def create_report(db: Session, user: User, data: ReportCreate) -> Report:
     elif data.target_type == "thread":
         if db.get(ForumThread, data.target_id) is None:
             raise not_found
-    elif db.get(ForumPost, data.target_id) is None:
-        raise not_found
+    elif data.target_type == "post":
+        if db.get(ForumPost, data.target_id) is None:
+            raise not_found
+    elif data.target_type == "review":
+        if db.get(ProductReview, data.target_id) is None:
+            raise not_found
+    else:  # product
+        product = db.get(Product, data.target_id)
+        if product is None or product.status != "approved":
+            raise not_found
 
     duplicate = db.scalar(
         select(Report.id).where(
@@ -66,6 +76,21 @@ def target_info(db: Session, report: Report) -> dict | None:
         if thread is None:
             return None
         return {"title": thread.title, "excerpt": None, "link": f"/forum/threads/{thread.id}"}
+    if report.target_type == "review":
+        review = db.get(ProductReview, report.target_id)
+        if review is None:
+            return None
+        product = db.get(Product, review.product_id)
+        return {
+            "title": product.name if product else None,
+            "excerpt": f"{review.rating}/5: {review.comment[:300]}",
+            "link": f"/products/{review.product_id}",
+        }
+    if report.target_type == "product":
+        product = db.get(Product, report.target_id)
+        if product is None:
+            return None
+        return {"title": product.name, "excerpt": product.url, "link": f"/products/{product.id}"}
     article = db.get(Article, report.target_id)
     if article is None:
         return None
@@ -78,7 +103,7 @@ def target_info(db: Session, report: Report) -> dict | None:
 
 
 def remove_target(db: Session, report: Report) -> None:
-    """Usuwa (post, wątek) lub odrzuca (artykuł) zgłoszoną treść i zamyka wszystkie jej zgłoszenia."""
+    """Usuwa (post, wątek, opinia) lub odrzuca (artykuł, produkt) zgłoszoną treść i zamyka jej zgłoszenia."""
     if report.target_type == "post":
         obj = db.get(ForumPost, report.target_id)
         if obj:
@@ -87,6 +112,14 @@ def remove_target(db: Session, report: Report) -> None:
         obj = db.get(ForumThread, report.target_id)
         if obj:
             db.delete(obj)
+    elif report.target_type == "review":
+        obj = db.get(ProductReview, report.target_id)
+        if obj:
+            db.delete(obj)
+    elif report.target_type == "product":
+        product = db.get(Product, report.target_id)
+        if product:
+            product.status = "rejected"
     else:
         article = db.get(Article, report.target_id)
         if article:

@@ -54,4 +54,12 @@ export const ARTICLE_STATUS = {
   rejected: 'odrzucony',
 }
 
-export const REPORT_TARGET = { article: 'Artykuł', thread: 'Wątek', post: 'Post' }
+export const REPORT_TARGET = {
+  article: 'Artykuł', thread: 'Wątek', post: 'Post', review: 'Opinia', product: 'Produkt',
+}
+export const PRODUCT_STATUS = {
+  pending: 'oczekuje na zatwierdzenie',
+  approved: 'zatwierdzony',
+  rejected: 'odrzucony',
+}
+export const stars = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n))

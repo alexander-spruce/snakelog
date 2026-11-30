@@ -6,11 +6,13 @@ import { REPORT_TARGET, TOPIC } from '../labels'
 export default function Moderation() {
   const [items, setItems] = useState([])
   const [reports, setReports] = useState([])
+  const [products, setProducts] = useState([])
   const [error, setError] = useState('')
 
   const load = () => {
     api('/moderation/articles').then(setItems).catch((e) => setError(e.message))
     api('/moderation/reports').then(setReports).catch((e) => setError(e.message))
+    api('/moderation/products').then(setProducts).catch((e) => setError(e.message))
   }
   useEffect(() => { load() }, [])
 
@@ -50,10 +52,28 @@ export default function Moderation() {
             {r.target_exists && (
               <button className="secondary danger"
                       onClick={() => act(`/moderation/reports/${r.id}/remove`)}>
-                {r.target_type === 'article' ? 'Odrzuć artykuł' : 'Usuń treść'}
+                {['article', 'product'].includes(r.target_type) ? 'Odrzuć treść' : 'Usuń treść'}
               </button>
             )}
             <button onClick={() => act(`/moderation/reports/${r.id}/dismiss`)}>Odrzuć zgłoszenie</button>
+          </div>
+        </div>
+      ))}
+      
+            <h2>Produkty do zatwierdzenia</h2>
+      {products.length === 0 && <p className="muted">Brak zgłoszonych produktów.</p>}
+      {products.map((p) => (
+        <div key={p.id} className="card">
+          <div className="row between">
+            <strong>{p.name}</strong>
+            <span className="muted">{p.submitter_email ?? 'brak zgłaszającego'}</span>
+          </div>
+          <span className="badge">{p.category}</span>
+          {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer nofollow">{p.url}</a>}
+          <div className="row">
+            <button onClick={() => act(`/moderation/products/${p.id}/approve`)}>Zatwierdź</button>
+            <button className="secondary danger"
+                    onClick={() => act(`/moderation/products/${p.id}/reject`)}>Odrzuć</button>
           </div>
         </div>
       ))}
