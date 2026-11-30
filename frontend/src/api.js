@@ -11,6 +11,8 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   let payload
   if (form) {
     payload = new URLSearchParams(form)
+  } else if (body instanceof FormData) {
+    payload = body // przeglądarka sama ustawi nagłówek multipart
   } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
     payload = JSON.stringify(body)

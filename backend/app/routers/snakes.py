@@ -1,8 +1,9 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.photos import delete_photo, save_photo
 
 from app.database import get_db
 from app.deps import get_current_user
@@ -81,6 +82,39 @@ def delete_snake(
     user: User = Depends(get_current_user),
 ):
     snake = get_own_snake(db, snake_id, user)
+    photo = snake.photo_url
     db.delete(snake)
     db.commit()
+    delete_photo(photo)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+@router.post("/snakes/{snake_id}/photo", response_model=SnakeOut)
+def upload_photo(
+    snake_id: uuid.UUID,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    snake = get_own_snake(db, snake_id, user)
+    new_url = save_photo(file)
+    old_url = snake.photo_url
+    snake.photo_url = new_url
+    db.commit()
+    db.refresh(snake)
+    delete_photo(old_url)
+    return snake
+
+
+@router.delete("/snakes/{snake_id}/photo", response_model=SnakeOut)
+def remove_photo(
+    snake_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    snake = get_own_snake(db, snake_id, user)
+    old_url = snake.photo_url
+    snake.photo_url = None
+    db.commit()
+    db.refresh(snake)
+    delete_photo(old_url)
+    return snake

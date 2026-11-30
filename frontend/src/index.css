@@ -35,3 +35,14 @@ button.secondary.danger { background: #fbe4e2; }
 .count { background: #e5484d; color: #fff; border-radius: 999px; padding: 0 7px; font-size: .8rem; font-weight: 700; }
 .card.alert { border-left: 4px solid #c3cfc6; }
 .card.alert.unread { border-left-color: #e5484d; background: #fff8f7; }
+.photo-box { align-items: flex-start; }
+.photo { width: 100%; max-width: 360px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.photo.placeholder { display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #e3e9e4; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.button-link { padding: 8px 14px; border-radius: 6px; background: #2f7d4f; color: #fff; text-decoration: none; }
+.badge.sev-observe { background: #dff0e5; }
+.badge.sev-conditions { background: #fde8c8; }
+.badge.sev-vet { background: #fbd5d2; color: #8a1c14; font-weight: 700; }
+.consultation { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+details { border-bottom: 1px solid #eef2ee; padding: 6px 0; }
+summary { cursor: pointer; }

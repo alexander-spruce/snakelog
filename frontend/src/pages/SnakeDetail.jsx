@@ -7,6 +7,7 @@ import RemindersPanel from '../components/RemindersPanel'
 import SnakeCard from '../components/SnakeCard'
 import WeightChart from '../components/WeightChart'
 import { STATUS } from '../labels'
+import SnakePhoto from '../components/SnakePhoto'
 
 export default function SnakeDetail() {
   const { id } = useParams()
@@ -45,13 +46,14 @@ export default function SnakeDetail() {
       <div className="row between">
         <h1>{card.snake.name}</h1>
         <div className="row">
+          <Link to={`/snakes/${id}/vet`} className="button-link">Wirtualny weterynarz</Link>
           <select value={card.snake.status} onChange={changeStatus}>
             {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <button className="secondary danger" onClick={removeSnake}>Usuń węża</button>
         </div>
       </div>
-
+      <SnakePhoto snake={card.snake} onChanged={bump} />
       <SnakeCard card={card} />
       <WeightChart snakeId={id} version={version} />
       <EventForm key={editing?.id ?? 'new'} snakeId={id} editing={editing} onDone={bump} />

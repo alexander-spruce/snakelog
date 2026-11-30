@@ -8,6 +8,7 @@ import SnakeDetail from './pages/SnakeDetail'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Profile from './pages/Profile'
+import Vet from './pages/Vet'
 
 function Layout({ children }) {
   const navigate = useNavigate()
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/profile" element={<Layout><Profile /></Layout>} />
+        <Route path="/snakes/:id/vet" element={<Layout><Vet /></Layout>} />
       </Routes>
     </BrowserRouter>
   )

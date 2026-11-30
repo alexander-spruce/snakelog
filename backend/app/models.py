@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import (
     Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer,
     Numeric, String, Text, Uuid, func,
@@ -102,4 +102,20 @@ class HealthAlert(Base):
     type: Mapped[str] = mapped_column(String(32))
     message: Mapped[str] = mapped_column(Text)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+class VetConsultation(Base):
+    __tablename__ = "vet_consultations"
+    __table_args__ = (
+        CheckConstraint(
+            "severity IN ('observe','improve_conditions','see_vet')", name="ck_vet_severity"
+        ),
+        Index("ix_vet_consultations_snake_created", "snake_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    snake_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("snakes.id", ondelete="CASCADE"))
+    symptoms: Mapped[dict] = mapped_column(JSONB)
+    recommendation: Mapped[str] = mapped_column(Text)
+    severity: Mapped[str] = mapped_column(String(24))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

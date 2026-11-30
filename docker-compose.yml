@@ -40,6 +40,8 @@ services:
         condition: service_started
     ports:
       - "8000:8000"
+    volumes:
+      - uploads:/app/uploads
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 5s
@@ -65,3 +67,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

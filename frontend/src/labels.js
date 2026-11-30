@@ -25,3 +25,24 @@ export const ALERT_TYPE = {
   no_growth_young: 'Brak wzrostu u młodego węża',
   feeding_refusal: 'Długa odmowa jedzenia',
 }
+
+export const SEVERITY = {
+  observe: { text: 'Obserwuj', cls: 'sev-observe' },
+  improve_conditions: { text: 'Popraw warunki', cls: 'sev-conditions' },
+  see_vet: { text: 'Zgłoś się do weterynarza', cls: 'sev-vet' },
+}
+export const TOPIC = {
+  respiratory: 'Choroby układu oddechowego',
+  mouth: 'Zapalenie jamy ustnej',
+  neurological: 'Objawy neurologiczne',
+  injury: 'Rany i oparzenia',
+  bleeding: 'Krwawienia',
+  regurgitation: 'Zwracanie pokarmu',
+  digestion: 'Trawienie i odchody',
+  lump: 'Guzy i obrzęki',
+  husbandry: 'Warunki w terrarium',
+  humidity: 'Wilgotność w terrarium',
+  mites: 'Roztocza',
+  shedding: 'Wylinka',
+  feeding: 'Karmienie i odmowa jedzenia',
+}

@@ -50,6 +50,7 @@ export default function Snakes() {
       <div className="grid">
         {snakes.map((s) => (
           <Link key={s.id} to={`/snakes/${s.id}`} className="card snake">
+            {s.photo_url && <img className="thumb" src={s.photo_url} alt={s.name} />}
             <strong>{s.name}</strong>
             <span>{speciesName(s.species_id)}</span>
             <span className={`badge ${s.status}`}>{STATUS[s.status]}</span>

@@ -2,7 +2,9 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.vet_symptoms import SYMPTOM_BY_ID
 
 
 class UserCreate(BaseModel):
@@ -38,7 +40,6 @@ class SnakeCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     species_id: int
     birth_date: date | None = None
-    photo_url: str | None = None
     status: SnakeStatus = "active"
 
 
@@ -46,7 +47,6 @@ class SnakeUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=80)
     species_id: int | None = None
     birth_date: date | None = None
-    photo_url: str | None = None
     status: SnakeStatus | None = None
 
 
@@ -190,3 +190,34 @@ class ChangePassword(BaseModel):
 class ProfileUpdate(BaseModel):
     email: EmailStr
     current_password: str
+
+class ConsultationCreate(BaseModel):
+    symptoms: list[str] = Field(default_factory=list)
+    conditions_ok: bool | None = None  # None = nie wiem
+    duration_days: int | None = Field(default=None, ge=0, le=365)
+
+    @field_validator("symptoms")
+    @classmethod
+    def known_symptoms(cls, value: list[str]) -> list[str]:
+        unknown = [s for s in value if s not in SYMPTOM_BY_ID]
+        if unknown:
+            raise ValueError(f"Nieznane objawy: {unknown}")
+        return list(dict.fromkeys(value))
+
+
+class ConsultationOut(BaseModel):
+    id: uuid.UUID
+    snake_id: uuid.UUID
+    created_at: datetime
+    severity: str
+    recommendation: str
+    findings: list[str]
+    topics: list[str]
+    symptoms: list[str]
+    conditions_ok: bool | None
+    duration_days: int | None
+
+
+class SymptomQuestion(BaseModel):
+    id: str
+    label: str
