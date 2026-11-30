@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SEVERITY, TOPIC } from '../labels'
 
 export default function ConsultationView({ c }) {
@@ -10,6 +11,16 @@ export default function ConsultationView({ c }) {
         <>
           <strong>Na czym opiera się ocena</strong>
           <ul>{c.findings.map((f, i) => <li key={i}>{f}</li>)}</ul>
+        </>
+      )}
+      {c.articles?.length > 0 && (
+        <>
+          <strong>Artykuły z bazy wiedzy</strong>
+          <ul>
+            {c.articles.map((a) => (
+              <li key={a.id}><Link to={`/knowledge/${a.id}`}>{a.title}</Link></li>
+            ))}
+          </ul>
         </>
       )}
       {c.topics.length > 0 && (

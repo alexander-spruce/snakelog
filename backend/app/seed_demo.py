@@ -1,9 +1,9 @@
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
+from app.models import Article, ArticleVersion, CareEvent, Reminder, Snake, Species, User
 from app.database import SessionLocal
-from app.models import CareEvent, Reminder, Snake, Species, User
 from app.security import hash_password
 
 DEMO_EMAIL = "demo@snakelog.pl"
@@ -26,6 +26,8 @@ def run():
     with SessionLocal() as db:
         old = db.scalar(select(User).where(User.email == DEMO_EMAIL))
         if old:
+            db.execute(delete(Article).where(Article.author_id == old.id))  # wersje znikają kaskadowo
+            db.execute(delete(ArticleVersion).where(ArticleVersion.editor_id == old.id))
             db.delete(old)  # CASCADE usuwa węże, wpisy i przypomnienia
             db.commit()
 

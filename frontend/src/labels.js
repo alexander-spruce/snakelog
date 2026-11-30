@@ -46,3 +46,10 @@ export const TOPIC = {
   shedding: 'Wylinka',
   feeding: 'Karmienie i odmowa jedzenia',
 }
+
+export const ARTICLE_STATUS = {
+  draft: 'szkic',
+  pending: 'oczekuje na moderację',
+  published: 'opublikowany',
+  rejected: 'odrzucony',
+}

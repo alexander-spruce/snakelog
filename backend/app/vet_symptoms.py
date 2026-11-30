@@ -33,3 +33,5 @@ SYMPTOMS = [
 ]
 
 SYMPTOM_BY_ID = {s["id"]: s for s in SYMPTOMS}
+
+TOPICS = {s["topic"] for s in SYMPTOMS} | {"humidity"}

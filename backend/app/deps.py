@@ -32,3 +32,29 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wymagana rola administratora")
     return user
+
+oauth2_optional = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
+
+
+def get_optional_user(
+    token: str | None = Depends(oauth2_optional), db: Session = Depends(get_db)
+) -> User | None:
+    """Gość lub zalogowany: zły albo wygasły token traktujemy jak gościa."""
+    if not token:
+        return None
+    try:
+        payload = decode_token(token)
+        if payload.get("purpose"):
+            return None
+        user = db.get(User, uuid.UUID(payload["sub"]))
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+    if user is None or user.is_blocked:
+        return None
+    return user
+
+
+def require_moderator(user: User = Depends(get_current_user)) -> User:
+    if user.role not in ("moderator", "admin"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Wymagana rola moderatora")
+    return user

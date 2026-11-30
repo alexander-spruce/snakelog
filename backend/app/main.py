@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.photos import UPLOAD_DIR
 
-from app.routers import admin, alerts, auth, carelog, reminders, snakes, vet
+from app.routers import admin, alerts, auth, carelog, knowledge, moderation, reminders, snakes, vet
 
 app = FastAPI(title="SnakeLog API")
 
@@ -25,6 +25,8 @@ app.include_router(reminders.router)
 app.include_router(alerts.router)
 app.include_router(admin.router)
 app.include_router(vet.router)
+app.include_router(knowledge.router)
+app.include_router(moderation.router)
 @app.get("/health")
 def health():
     return {"status": "ok"}

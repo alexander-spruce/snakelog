@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
-from app.vet_symptoms import SYMPTOM_BY_ID
+from app.vet_symptoms import SYMPTOM_BY_ID, TOPICS
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -220,3 +220,61 @@ class ConsultationOut(BaseModel):
 class SymptomQuestion(BaseModel):
     id: str
     label: str
+
+ArticleStatus = Literal["draft", "pending", "published", "rejected"]
+
+
+class ArticleWrite(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    body: str = Field(min_length=20, max_length=20000)
+    species_id: int | None = None
+    topic: str | None = None
+    submit: bool = True  # true = do moderacji, false = szkic
+
+    @field_validator("title", "body")
+    @classmethod
+    def strip_text(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("topic")
+    @classmethod
+    def known_topic(cls, value: str | None) -> str | None:
+        if value is not None and value not in TOPICS:
+            raise ValueError("Nieznany temat")
+        return value
+
+
+class ArticleListItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    species_id: int | None
+    topic: str | None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ArticleOut(ArticleListItem):
+    body: str
+    is_author: bool
+    version_count: int
+
+
+class ArticleVersionOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    body: str
+
+
+class ModerationItem(ArticleOut):
+    author_email: str
+
+
+class ArticleLink(BaseModel):
+    id: uuid.UUID
+    title: str
+    topic: str | None
+
+
+class ConsultationFull(ConsultationOut):
+    articles: list[ArticleLink] = Field(default_factory=list)
