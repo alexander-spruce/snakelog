@@ -467,3 +467,28 @@ class ProductDetail(ProductOut):
 
 class ProductModerationItem(ProductOut):
     submitter_email: str | None = None
+
+class AdminUserOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    role: str
+    is_blocked: bool
+    created_at: datetime
+    snake_count: int
+    is_me: bool
+
+
+class AdminUserUpdate(BaseModel):
+    role: Literal["user", "moderator", "admin"] | None = None
+    is_blocked: bool | None = None
+
+
+class SpeciesWrite(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    feed_interval_days: int = Field(ge=1, le=90)
+    care_notes: str | None = Field(default=None, max_length=5000)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        return value.strip()

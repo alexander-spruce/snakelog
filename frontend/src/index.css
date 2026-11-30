@@ -59,3 +59,5 @@ button.reacted { background: #dff0e5; font-weight: 700; }
 button:disabled { opacity: .6; cursor: default; }
 .stars { color: #e0a800; letter-spacing: 2px; }
 .badge.approved { background: #dff0e5; }
+.top { flex-wrap: wrap; gap: 8px; }
+.top nav { flex-wrap: wrap; }

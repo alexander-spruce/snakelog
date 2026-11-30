@@ -20,6 +20,9 @@ import ForumCategory from './pages/ForumCategory'
 import ForumThread from './pages/ForumThread'
 import ProductView from './pages/ProductView'
 import Products from './pages/Products'
+import AdminRules from './pages/AdminRules'
+import AdminSpecies from './pages/AdminSpecies'
+import AdminUsers from './pages/AdminUsers'
 
 function Layout({ children, isPublic = false }) {
   const navigate = useNavigate()
@@ -60,7 +63,12 @@ function Layout({ children, isPublic = false }) {
                 <Link to="/moderation" className="navlink">Moderacja</Link>
               )}
               {role === 'admin' && (
-                <Link to="/admin/categories" className="navlink">Kategorie forum</Link>
+                <>
+                  <Link to="/admin/users" className="navlink">Konta</Link>
+                  <Link to="/admin/species" className="navlink">Gatunki</Link>
+                  <Link to="/admin/rules" className="navlink">Reguły</Link>
+                  <Link to="/admin/categories" className="navlink">Kategorie</Link>
+                </>
               )}
               <Link to="/profile" className="navlink">Profil</Link>
               <button onClick={logout}>Wyloguj</button>
@@ -100,6 +108,9 @@ export default function App() {
         <Route path="/admin/categories" element={<Layout><AdminCategories /></Layout>} />
         <Route path="/products" element={<Layout isPublic><Products /></Layout>} />
         <Route path="/products/:id" element={<Layout isPublic><ProductView /></Layout>} />
+        <Route path="/admin/users" element={<Layout><AdminUsers /></Layout>} />
+        <Route path="/admin/species" element={<Layout><AdminSpecies /></Layout>} />
+        <Route path="/admin/rules" element={<Layout><AdminRules /></Layout>} />
       </Routes>
     </BrowserRouter>
   )

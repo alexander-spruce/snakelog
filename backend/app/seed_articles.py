@@ -65,6 +65,9 @@ def run():
             mod = User(email=MOD_EMAIL, password_hash=hash_password(MOD_PASSWORD), role="moderator")
             db.add(mod)
             db.flush()
+        admin = db.scalar(select(User).where(User.email == "admin@snakelog.pl"))
+        if admin is None:
+            db.add(User(email="admin@snakelog.pl", password_hash=hash_password(MOD_PASSWORD), role="admin"))
         for title, topic, species_name, body in ARTICLES:
             if db.scalar(select(Article).where(Article.title == title)):
                 continue
