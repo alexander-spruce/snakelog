@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api, getToken, setToken } from './api'
 import Alerts from './pages/Alerts'
 import ArticleEdit from './pages/ArticleEdit'
@@ -24,12 +24,16 @@ import AdminRules from './pages/AdminRules'
 import AdminSpecies from './pages/AdminSpecies'
 import AdminUsers from './pages/AdminUsers'
 
+const linkCls = ({ isActive }) => 'navlink' + (isActive ? ' active' : '')
+
 function Layout({ children, isPublic = false }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [unread, setUnread] = useState(0)
   const [role, setRole] = useState('')
+  const [open, setOpen] = useState(false)
   const loggedIn = !!getToken()
+  const isStaff = role === 'moderator' || role === 'admin'
 
   useEffect(() => {
     if (!loggedIn) return
@@ -40,43 +44,59 @@ function Layout({ children, isPublic = false }) {
     return () => window.removeEventListener('alerts-changed', load)
   }, [loggedIn, location.pathname])
 
+  useEffect(() => { setOpen(false) }, [location.pathname])
+
   if (!loggedIn && !isPublic) return <Navigate to="/login" replace />
 
   const logout = () => {
     setToken(null)
     navigate('/login')
   }
+
   return (
     <>
       <header className="top">
-        <Link to={loggedIn ? '/' : '/knowledge'} className="brand">🐍 SnakeLog</Link>
-        <nav className="row">
-          <Link to="/knowledge" className="navlink">Wiedza</Link>
-          <Link to="/forum" className="navlink">Forum</Link>
-          <Link to="/products" className="navlink">Produkty</Link>
-          {loggedIn ? (
-            <>
-              <Link to="/alerts" className="navlink">
-                Alerty{unread > 0 && <span className="count">{unread}</span>}
-              </Link>
-              {(role === 'moderator' || role === 'admin') && (
-                <Link to="/moderation" className="navlink">Moderacja</Link>
+        <div className="top-inner">
+          <Link to={loggedIn ? '/' : '/knowledge'} className="brand">🐍 SnakeLog</Link>
+          <button className="burger" aria-label="Menu" onClick={() => setOpen((o) => !o)}>
+            {open ? '✕' : '☰'}
+          </button>
+          <nav className={`nav ${open ? 'open' : ''}`}>
+            <div className="nav-links">
+              {loggedIn && <NavLink to="/" end className={linkCls}>Moje węże</NavLink>}
+              <NavLink to="/knowledge" className={linkCls}>Wiedza</NavLink>
+              <NavLink to="/forum" className={linkCls}>Forum</NavLink>
+              <NavLink to="/products" className={linkCls}>Produkty</NavLink>
+              {loggedIn && (
+                <NavLink to="/alerts" className={linkCls}>
+                  Alerty{unread > 0 && <span className="count">{unread}</span>}
+                </NavLink>
               )}
+              {isStaff && <NavLink to="/moderation" className={linkCls}>Moderacja</NavLink>}
               {role === 'admin' && (
-                <>
-                  <Link to="/admin/users" className="navlink">Konta</Link>
-                  <Link to="/admin/species" className="navlink">Gatunki</Link>
-                  <Link to="/admin/rules" className="navlink">Reguły</Link>
-                  <Link to="/admin/categories" className="navlink">Kategorie</Link>
-                </>
+                <details className="dropdown" key={location.pathname}>
+                  <summary className="navlink">Administracja ▾</summary>
+                  <div className="menu">
+                    <NavLink to="/admin/users" className={linkCls}>Konta i role</NavLink>
+                    <NavLink to="/admin/species" className={linkCls}>Gatunki</NavLink>
+                    <NavLink to="/admin/rules" className={linkCls}>Reguły alertów</NavLink>
+                    <NavLink to="/admin/categories" className={linkCls}>Kategorie forum</NavLink>
+                  </div>
+                </details>
               )}
-              <Link to="/profile" className="navlink">Profil</Link>
-              <button onClick={logout}>Wyloguj</button>
-            </>
-          ) : (
-            <Link to="/login" className="navlink">Zaloguj się</Link>
-          )}
-        </nav>
+            </div>
+            <div className="nav-user">
+              {loggedIn ? (
+                <>
+                  <NavLink to="/profile" className={linkCls}>Profil</NavLink>
+                  <button className="nav-btn" onClick={logout}>Wyloguj</button>
+                </>
+              ) : (
+                <NavLink to="/login" className="nav-btn">Zaloguj się</NavLink>
+              )}
+            </div>
+          </nav>
+        </div>
       </header>
       <main>{children}</main>
     </>
