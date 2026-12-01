@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     smtp_port: int = 1025
     frontend_url: str = "http://localhost:8080"
     uploads_dir: str = "uploads"
+    sql_log: bool = False  # true = pełne zapytania SQL w logach
 
     model_config = SettingsConfigDict(env_file=".env")
 

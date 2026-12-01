@@ -11,6 +11,10 @@ from app.models import Reminder, Snake, User
 
 from app.mailer import send
 
+from app.logging_config import setup_logging
+
+setup_logging()
+
 LABELS = {
     "feeding": "karmienie",
     "weighing": "ważenie",
