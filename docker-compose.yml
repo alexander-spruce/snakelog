@@ -3,6 +3,8 @@ x-backend-env: &backend-env
   SECRET_KEY: zmien-mnie-na-demo
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
+  PYTHONUNBUFFERED: "1"
+  SQL_LOG: "false"
 
 services:
   db:
